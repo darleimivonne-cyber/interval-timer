@@ -39,6 +39,18 @@ body[data-phase='rest'] {
   --accent-glow: rgba(245, 158, 11, 0.35);
 }
 
+/* Fase: En Pausa (Naranja cálido / Ámbar de pausa) */
+body[data-phase='paused'] {
+  --bg-page: #431407;
+  --bg-card: #5c1d0c;
+  --bg-input: #431407;
+  --bg-nav: rgba(67, 20, 7, 0.95);
+  --accent: #fb923c;
+  --accent-strong: #ea580c;
+  --accent-soft: rgba(251, 146, 60, 0.22);
+  --accent-glow: rgba(251, 146, 60, 0.38);
+}
+
 /* Fase: Rutina completada (Azul brillante) */
 body[data-phase='finished'] {
   --bg-page: #0f1f4b;
@@ -384,13 +396,13 @@ body {
   box-shadow: 0 6px 16px var(--accent-glow);
 }
 
-/* Botón Pausar cuando el temporizador está pausado: resalte azul celeste claro */
+/* Botón Pausar cuando el temporizador está pausado: resalte naranja/ámbar */
 .btn-secondary.is-paused-state {
-  background: rgba(56, 189, 248, 0.24);
-  border-color: #38bdf8;
-  color: #e0f2fe;
-  opacity: 0.92;
-  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
+  background: rgba(251, 146, 60, 0.28);
+  border-color: #fb923c;
+  color: #ffedd5;
+  opacity: 0.95;
+  box-shadow: 0 4px 14px rgba(251, 146, 60, 0.35);
 }
 
 .btn-ghost {

@@ -65,6 +65,7 @@ const PHASE_COLORS = {
   idle: '#0f172a',
   work: '#052e22',
   rest: '#3b1d06',
+  paused: '#431407',
   finished: '#0f1f4b',
 };
 
@@ -160,7 +161,9 @@ function render(state) {
       ? 'idle'
       : state.status === 'finished'
         ? 'finished'
-        : state.phase;
+        : state.status === 'paused'
+          ? 'paused'
+          : state.phase;
 
   document.body.dataset.phase = visualPhase;
   syncStatusBar(visualPhase);
