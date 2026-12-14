@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">IntervalTimer</string>
+    <string name="title_activity_main">IntervalTimer</string>
+    <string name="package_name">com.intervaltimer.app</string>
+    <string name="custom_url_scheme">com.intervaltimer.app</string>
+</resources>

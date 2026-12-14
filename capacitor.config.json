@@ -1,0 +1,8 @@
+{
+  "appId": "com.intervaltimer.app",
+  "appName": "IntervalTimer",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false
+  }
+}

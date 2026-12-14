@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#0f172a" />
+    <title>IntervalTimer</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body data-phase="idle">
+    <main class="app-shell">
+      <!-- Encabezado -->
+      <header class="app-header">
+        <div class="brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <h1>IntervalTimer</h1>
+        </div>
+        <span class="offline-badge" aria-label="Funciona sin conexión">
+          Offline · Alertas activas
+        </span>
+      </header>
+
+      <!-- Tarjeta principal del cronómetro (RF-01) -->
+      <section class="timer-card" aria-live="polite">
+        <div class="phase-pill" id="phase-badge">LISTO PARA INICIAR</div>
+
+        <div class="timer-ring-wrapper">
+          <svg class="progress-ring" viewBox="0 0 220 220" aria-hidden="true">
+            <circle class="progress-ring-bg" cx="110" cy="110" r="96"></circle>
+            <circle
+              class="progress-ring-fill"
+              id="progress-ring-fill"
+              cx="110"
+              cy="110"
+              r="96"
+            ></circle>
+          </svg>
+          <div class="timer-center">
+            <div class="time-display" id="time-display">00:30</div>
+            <div class="round-display" id="round-display">Ronda 1 de 4</div>
+          </div>
+        </div>
+
+        <p class="phase-hint" id="phase-hint">
+          Configura tus intervalos y presiona Iniciar
+        </p>
+
+        <!-- Controles de ejecución (RF-03) -->
+        <div class="controls-grid">
+          <button
+            type="button"
+            class="btn btn-primary"
+            id="btn-start"
+          >
+            Iniciar
+          </button>
+          <button
+            type="button"
+            class="btn btn-secondary"
+            id="btn-pause"
+            disabled
+          >
+            Pausar
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            id="btn-reset"
+          >
+            Reiniciar
+          </button>
+        </div>
+      </section>
+
+      <!-- Configuración de parámetros y persistencia (RF-02 y RF-05) -->
+      <section class="config-card" aria-label="Configuración de intervalos">
+        <div class="config-header">
+          <h2>Configuración</h2>
+          <span class="config-unit-hint">Tiempos en segundos</span>
+        </div>
+
+        <div class="inputs-grid">
+          <label class="input-field" for="input-work">
+            <span class="input-label">Trabajo (s)</span>
+            <input
+              id="input-work"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="3600"
+              step="1"
+              value="30"
+              required
+            />
+          </label>
+
+          <label class="input-field" for="input-rest">
+            <span class="input-label">Descanso (s)</span>
+            <input
+              id="input-rest"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="3600"
+              step="1"
+              value="10"
+              required
+            />
+          </label>
+
+          <label class="input-field" for="input-rounds">
+            <span class="input-label">Rondas</span>
+            <input
+              id="input-rounds"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              max="99"
+              step="1"
+              value="4"
+              required
+            />
+          </label>
+        </div>
+
+        <p
+          class="feedback-message"
+          id="feedback-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+        <button type="button" class="btn btn-save" id="btn-save">
+          Guardar configuración
+        </button>
+      </section>
+    </main>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
