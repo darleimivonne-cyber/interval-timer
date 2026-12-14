@@ -11,133 +11,227 @@
     <link rel="stylesheet" href="./src/styles.css" />
   </head>
   <body data-phase="idle">
-    <main class="app-shell">
-      <!-- Encabezado -->
+    <div class="app-frame">
+      <!-- Encabezado común -->
       <header class="app-header">
         <div class="brand">
           <span class="brand-dot" aria-hidden="true"></span>
           <h1>IntervalTimer</h1>
         </div>
-        <span class="offline-badge" aria-label="Funciona sin conexión">
-          Offline · Alertas activas
+        <span class="offline-badge" id="alerts-status-badge">
+          Sonido + Vibración
         </span>
       </header>
 
-      <!-- Tarjeta principal del cronómetro (RF-01) -->
-      <section class="timer-card" aria-live="polite">
-        <div class="phase-pill" id="phase-badge">LISTO PARA INICIAR</div>
+      <!-- Toast flotante para confirmaciones rápidas -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-        <div class="timer-ring-wrapper">
-          <svg class="progress-ring" viewBox="0 0 220 220" aria-hidden="true">
-            <circle class="progress-ring-bg" cx="110" cy="110" r="96"></circle>
-            <circle
-              class="progress-ring-fill"
-              id="progress-ring-fill"
-              cx="110"
-              cy="110"
-              r="96"
-            ></circle>
-          </svg>
-          <div class="timer-center">
-            <div class="time-display" id="time-display">00:30</div>
-            <div class="round-display" id="round-display">Ronda 1 de 4</div>
+      <!-- ===================================================== -->
+      <!-- PANTALLA 1: TEMPORIZADOR PRINCIPAL (RF-01 y RF-03)    -->
+      <!-- ===================================================== -->
+      <main class="screen is-active" id="view-timer" aria-label="Temporizador">
+        <!-- Resumen de rutina activa con acceso rápido a cambiarla -->
+        <button
+          type="button"
+          class="active-routine-bar"
+          id="btn-open-config-banner"
+          aria-label="Cambiar rutina configurada"
+        >
+          <div class="active-routine-info">
+            <span class="active-routine-name" id="active-routine-name">
+              Rutina personalizada
+            </span>
+            <span class="active-routine-meta" id="active-routine-meta">
+              30s trabajo · 10s descanso · 4 rondas
+            </span>
           </div>
-        </div>
-
-        <p class="phase-hint" id="phase-hint">
-          Configura tus intervalos y presiona Iniciar
-        </p>
-
-        <!-- Controles de ejecución (RF-03) -->
-        <div class="controls-grid">
-          <button
-            type="button"
-            class="btn btn-primary"
-            id="btn-start"
-          >
-            Iniciar
-          </button>
-          <button
-            type="button"
-            class="btn btn-secondary"
-            id="btn-pause"
-            disabled
-          >
-            Pausar
-          </button>
-          <button
-            type="button"
-            class="btn btn-ghost"
-            id="btn-reset"
-          >
-            Reiniciar
-          </button>
-        </div>
-      </section>
-
-      <!-- Configuración de parámetros y persistencia (RF-02 y RF-05) -->
-      <section class="config-card" aria-label="Configuración de intervalos">
-        <div class="config-header">
-          <h2>Configuración</h2>
-          <span class="config-unit-hint">Tiempos en segundos</span>
-        </div>
-
-        <div class="inputs-grid">
-          <label class="input-field" for="input-work">
-            <span class="input-label">Trabajo (s)</span>
-            <input
-              id="input-work"
-              type="number"
-              inputmode="numeric"
-              min="1"
-              max="3600"
-              step="1"
-              value="30"
-              required
-            />
-          </label>
-
-          <label class="input-field" for="input-rest">
-            <span class="input-label">Descanso (s)</span>
-            <input
-              id="input-rest"
-              type="number"
-              inputmode="numeric"
-              min="1"
-              max="3600"
-              step="1"
-              value="10"
-              required
-            />
-          </label>
-
-          <label class="input-field" for="input-rounds">
-            <span class="input-label">Rondas</span>
-            <input
-              id="input-rounds"
-              type="number"
-              inputmode="numeric"
-              min="1"
-              max="99"
-              step="1"
-              value="4"
-              required
-            />
-          </label>
-        </div>
-
-        <p
-          class="feedback-message"
-          id="feedback-message"
-          role="status"
-          aria-live="polite"
-        ></p>
-
-        <button type="button" class="btn btn-save" id="btn-save">
-          Guardar configuración
+          <span class="active-routine-action">Editar ›</span>
         </button>
+
+        <!-- Tarjeta del cronómetro -->
+        <section class="timer-card" aria-live="polite">
+          <div class="phase-pill" id="phase-badge">LISTO PARA INICIAR</div>
+
+          <div class="timer-ring-wrapper" id="timer-ring-wrapper">
+            <svg class="progress-ring" viewBox="0 0 220 220" aria-hidden="true">
+              <circle class="progress-ring-bg" cx="110" cy="110" r="96"></circle>
+              <circle
+                class="progress-ring-fill"
+                id="progress-ring-fill"
+                cx="110"
+                cy="110"
+                r="96"
+              ></circle>
+            </svg>
+            <div class="timer-center">
+              <div class="time-display" id="time-display">00:30</div>
+              <div class="round-display" id="round-display">Ronda 1 de 4</div>
+            </div>
+          </div>
+
+          <p class="phase-hint" id="phase-hint">
+            Presiona Iniciar para comenzar tu rutina
+          </p>
+
+          <!-- Controles de ejecución (RF-03) -->
+          <div class="controls-grid">
+            <button type="button" class="btn btn-primary" id="btn-start">
+              Iniciar
+            </button>
+            <button
+              type="button"
+              class="btn btn-secondary"
+              id="btn-pause"
+              disabled
+            >
+              Pausar
+            </button>
+            <button type="button" class="btn btn-ghost" id="btn-reset">
+              Reiniciar
+            </button>
+          </div>
+        </section>
+      </main>
+
+      <!-- ===================================================== -->
+      <!-- PANTALLA 2: CONFIGURACIÓN Y RUTINAS GUARDADAS         -->
+      <!-- ===================================================== -->
+      <section
+        class="screen"
+        id="view-config"
+        aria-label="Configuración y rutinas guardadas"
+      >
+        <!-- Formulario de parámetros (RF-02 y RF-05) -->
+        <div class="config-card">
+          <div class="config-header">
+            <h2>Configurar rutina</h2>
+            <span class="config-unit-hint">Tiempos en segundos</span>
+          </div>
+
+          <label class="input-field input-field-full" for="input-name">
+            <span class="input-label">Nombre de la rutina (opcional)</span>
+            <input
+              id="input-name"
+              type="text"
+              maxlength="32"
+              placeholder="Ej. Prueba rápida, Cardio, Estudio"
+            />
+          </label>
+
+          <div class="inputs-grid">
+            <label class="input-field" for="input-work">
+              <span class="input-label">Trabajo (s)</span>
+              <input
+                id="input-work"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="3600"
+                step="1"
+                value="30"
+                required
+              />
+            </label>
+
+            <label class="input-field" for="input-rest">
+              <span class="input-label">Descanso (s)</span>
+              <input
+                id="input-rest"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="3600"
+                step="1"
+                value="10"
+                required
+              />
+            </label>
+
+            <label class="input-field" for="input-rounds">
+              <span class="input-label">Rondas</span>
+              <input
+                id="input-rounds"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                max="99"
+                step="1"
+                value="4"
+                required
+              />
+            </label>
+          </div>
+
+          <!-- Interruptores de alertas sensoriales (RF-04) -->
+          <div class="alerts-row">
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggle-sound" checked />
+              <span>Sonido + 3-2-1</span>
+            </label>
+            <label class="toggle-chip">
+              <input type="checkbox" id="toggle-vibration" checked />
+              <span>Vibración</span>
+            </label>
+            <button type="button" class="btn-mini" id="btn-test-alert">
+              Probar
+            </button>
+          </div>
+
+          <p
+            class="feedback-message"
+            id="feedback-message"
+            role="status"
+            aria-live="polite"
+          ></p>
+
+          <button type="button" class="btn btn-primary btn-full" id="btn-save">
+            Guardar configuración y usar
+          </button>
+        </div>
+
+        <!-- Lista persistente de configuraciones guardadas -->
+        <div class="config-card">
+          <div class="config-header">
+            <h2>Configuraciones guardadas</h2>
+            <span class="config-unit-hint" id="saved-count-label">0 guardadas</span>
+          </div>
+          <div class="routines-list" id="routines-list"></div>
+        </div>
       </section>
-    </main>
+
+      <!-- ===================================================== -->
+      <!-- BARRA DE NAVEGACIÓN INFERIOR                          -->
+      <!-- ===================================================== -->
+      <nav class="bottom-nav" aria-label="Navegación principal">
+        <button
+          type="button"
+          class="nav-item is-active"
+          id="nav-timer"
+          data-target="timer"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 2.5"></path>
+            <path d="M9 2h6"></path>
+          </svg>
+          <span>Temporizador</span>
+        </button>
+
+        <button
+          type="button"
+          class="nav-item"
+          id="nav-config"
+          data-target="config"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M4 6h16M4 12h16M4 18h10"></path>
+            <circle cx="17" cy="18" r="2"></circle>
+          </svg>
+          <span>Configurar</span>
+          <span class="nav-badge" id="nav-routines-badge">2</span>
+        </button>
+      </nav>
+    </div>
 
     <script type="module" src="./src/main.js"></script>
   </body>

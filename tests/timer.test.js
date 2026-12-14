@@ -20,16 +20,21 @@ test('validateConfig rechaza valores <= 0 o no enteros', () => {
   assert.equal(validateConfig({ workSeconds: 5, restSeconds: 3, rounds: 0 }).valid, false);
   assert.equal(validateConfig({ workSeconds: 2.5, restSeconds: 3, rounds: 1 }).valid, false);
 
-  const ok = validateConfig({ workSeconds: 5, restSeconds: 3, rounds: 2 });
+  const ok = validateConfig({ name: 'Demo', workSeconds: 5, restSeconds: 3, rounds: 2 });
   assert.equal(ok.valid, true);
-  assert.deepEqual(ok.config, { workSeconds: 5, restSeconds: 3, rounds: 2 });
+  assert.equal(ok.config.name, 'Demo');
+  assert.equal(ok.config.workSeconds, 5);
+  assert.equal(ok.config.restSeconds, 3);
+  assert.equal(ok.config.rounds, 2);
 });
 
-test('ciclo completo 5s trabajo / 3s descanso / 2 rondas alterna fases y nunca cae en negativos', () => {
+test('ciclo completo 5s trabajo / 3s descanso / 2 rondas alterna fases, emite 3-2-1 y nunca cae en negativos', () => {
   const events = [];
+  const ticks = [];
   const engine = new IntervalTimerEngine({
     config: { workSeconds: 5, restSeconds: 3, rounds: 2 },
     onPhaseChange: (ev) => events.push(ev),
+    onCountdownTick: (sec) => ticks.push(sec),
   });
 
   engine.status = 'running';
@@ -40,6 +45,7 @@ test('ciclo completo 5s trabajo / 3s descanso / 2 rondas alterna fases y nunca c
   }
   assert.equal(engine.getState().phase, 'work');
   assert.equal(engine.getState().remainingSeconds, 1);
+  assert.deepEqual(ticks, [3, 2, 1]);
 
   // 5to tick cambia a descanso (Ronda 1)
   engine.tick();
@@ -78,7 +84,7 @@ test('ciclo completo 5s trabajo / 3s descanso / 2 rondas alterna fases y nunca c
   assert.equal(engine.getState().remainingSeconds, 0);
 });
 
-test('start() repetido no crea múltiples temporizadores y pause/reset funcionan bien', () => {
+test('start() repetido no crea múltiples temporizadores y pause/reset/forceReset funcionan bien', () => {
   const engine = new IntervalTimerEngine({
     config: { workSeconds: 5, restSeconds: 3, rounds: 2 },
   });
@@ -103,11 +109,18 @@ test('start() repetido no crea múltiples temporizadores y pause/reset funcionan
   assert.equal(engine.start(), true);
   assert.equal(engine.getState().remainingSeconds, 3);
 
-  // Reiniciar limpia memoria y restaura valores iniciales
+  // Cambiar configuración con forceReset limpia memoria y carga la nueva rutina
+  engine.setConfig({ name: 'Nueva', workSeconds: 10, restSeconds: 4, rounds: 3 }, { forceReset: true });
+  assert.equal(engine.intervalId, null);
+  assert.equal(engine.getState().status, 'idle');
+  assert.equal(engine.getState().remainingSeconds, 10);
+  assert.equal(engine.getState().totalRounds, 3);
+
+  // Reiniciar deja estado inicial limpio
   engine.reset();
   assert.equal(engine.intervalId, null);
   assert.equal(engine.getState().status, 'idle');
   assert.equal(engine.getState().phase, 'work');
   assert.equal(engine.getState().currentRound, 1);
-  assert.equal(engine.getState().remainingSeconds, 5);
+  assert.equal(engine.getState().remainingSeconds, 10);
 });

@@ -1,13 +1,16 @@
 /**
  * Motor lógico del temporizador de intervalos (RF-01, RF-02, RF-03).
- * Mantiene el estado, controla el setInterval evitando duplicados
- * y gestiona las transiciones entre Trabajo, Descanso y Finalizado.
+ * Mantiene el estado, controla el setInterval evitando duplicados,
+ * dispara avisos 3-2-1 y gestiona las transiciones entre Trabajo, Descanso y Finalizado.
  */
 
 export const DEFAULT_CONFIG = Object.freeze({
+  name: 'Rutina personalizada',
   workSeconds: 30,
   restSeconds: 10,
   rounds: 4,
+  soundEnabled: true,
+  vibrationEnabled: true,
 });
 
 /**
@@ -22,12 +25,15 @@ export function formatTime(totalSeconds) {
 }
 
 /**
- * Valida que los tres parámetros sean enteros mayores a cero (RF-02).
+ * Valida que los tres parámetros numéricos sean enteros mayores a cero (RF-02).
  */
 export function validateConfig(raw) {
   const workSeconds = Number(raw?.workSeconds);
   const restSeconds = Number(raw?.restSeconds);
   const rounds = Number(raw?.rounds);
+  const cleanName = String(raw?.name ?? '').trim().slice(0, 32) || 'Rutina personalizada';
+  const soundEnabled = raw?.soundEnabled !== false;
+  const vibrationEnabled = raw?.vibrationEnabled !== false;
 
   if (
     !Number.isInteger(workSeconds) ||
@@ -52,20 +58,34 @@ export function validateConfig(raw) {
 
   return {
     valid: true,
-    config: { workSeconds, restSeconds, rounds },
+    config: {
+      name: cleanName,
+      workSeconds,
+      restSeconds,
+      rounds,
+      soundEnabled,
+      vibrationEnabled,
+    },
   };
 }
 
 export class IntervalTimerEngine {
   /**
    * @param {Object} options
-   * @param {{workSeconds: number, restSeconds: number, rounds: number}} [options.config]
+   * @param {Object} [options.config]
    * @param {(state: Object) => void} [options.onUpdate]
    * @param {(event: 'to-rest' | 'to-work' | 'finished') => void} [options.onPhaseChange]
+   * @param {(secondsLeft: number) => void} [options.onCountdownTick]
    */
-  constructor({ config = DEFAULT_CONFIG, onUpdate = () => {}, onPhaseChange = () => {} } = {}) {
+  constructor({
+    config = DEFAULT_CONFIG,
+    onUpdate = () => {},
+    onPhaseChange = () => {},
+    onCountdownTick = () => {},
+  } = {}) {
     this.onUpdate = onUpdate;
     this.onPhaseChange = onPhaseChange;
+    this.onCountdownTick = onCountdownTick;
     this.intervalId = null;
 
     const validated = validateConfig(config);
@@ -93,8 +113,11 @@ export class IntervalTimerEngine {
     };
   }
 
-  /** Actualiza la configuración (si está en espera o finalizado, refresca el contador). */
-  setConfig(newConfig) {
+  /**
+   * Actualiza la configuración.
+   * Si forceReset es true, detiene cualquier ejecución en curso y aplica la nueva rutina de inmediato.
+   */
+  setConfig(newConfig, { forceReset = false } = {}) {
     const validated = validateConfig(newConfig);
     if (!validated.valid) {
       return validated;
@@ -102,7 +125,8 @@ export class IntervalTimerEngine {
 
     this.config = validated.config;
 
-    if (this.status === 'idle' || this.status === 'finished') {
+    if (forceReset || this.status === 'idle' || this.status === 'finished') {
+      this.clearTimer();
       this.status = 'idle';
       this.phase = 'work';
       this.currentRound = 1;
@@ -112,6 +136,16 @@ export class IntervalTimerEngine {
     }
 
     return validated;
+  }
+
+  /** Actualiza solo preferencias de alertas (sonido/vibración) sin reiniciar el conteo. */
+  setAlertPrefs({ soundEnabled, vibrationEnabled }) {
+    this.config = {
+      ...this.config,
+      soundEnabled: soundEnabled !== false,
+      vibrationEnabled: vibrationEnabled !== false,
+    };
+    this.emitUpdate();
   }
 
   /**
@@ -172,7 +206,8 @@ export class IntervalTimerEngine {
   }
 
   /**
-   * Ejecuta un segundo del conteo regresivo y maneja los cambios de fase sin llegar a negativos.
+   * Ejecuta un segundo del conteo regresivo, emite aviso 3-2-1
+   * y maneja los cambios de fase sin llegar a negativos.
    */
   tick() {
     if (this.status !== 'running') {
@@ -181,6 +216,9 @@ export class IntervalTimerEngine {
 
     if (this.remainingSeconds > 1) {
       this.remainingSeconds -= 1;
+      if (this.remainingSeconds <= 3 && this.remainingSeconds >= 1) {
+        this.onCountdownTick(this.remainingSeconds);
+      }
       this.emitUpdate();
       return;
     }

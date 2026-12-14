@@ -1,10 +1,10 @@
 /**
  * Respuesta sensorial del dispositivo (RF-04).
  * Combina vibración nativa (@capacitor/haptics) con tonos generados offline
- * mediante Web Audio API (sin archivos remotos ni conexión a Internet).
+ * mediante Web Audio API, incluyendo avisos 3-2-1 y prueba rápida.
  */
 
-import { Haptics } from '@capacitor/haptics';
+import { Haptics, ImpactStyle } from '@capacitor/haptics';
 
 let audioContext = null;
 
@@ -37,7 +37,7 @@ export function unlockAudio() {
 /**
  * Reproduce una secuencia corta de tonos offline usando osciladores.
  */
-function playToneSequence(notes) {
+function playToneSequence(notes, volume = 0.35) {
   try {
     const ctx = getAudioContext();
     if (!ctx) return;
@@ -57,7 +57,7 @@ function playToneSequence(notes) {
 
       // Envolvente suave para evitar clics de audio
       gainNode.gain.setValueAtTime(0.001, startTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.35, startTime + 0.02);
+      gainNode.gain.exponentialRampToValueAtTime(volume, startTime + 0.015);
       gainNode.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
 
       oscillator.connect(gainNode);
@@ -77,12 +77,11 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/**
- * Ejecuta vibración nativa mediante @capacitor/haptics (con respaldo de navigator.vibrate).
- */
 async function triggerVibration(eventType) {
   try {
-    if (eventType === 'to-rest') {
+    if (eventType === 'tick') {
+      await Haptics.impact({ style: ImpactStyle.Light });
+    } else if (eventType === 'to-rest') {
       await Haptics.vibrate({ duration: 400 });
     } else if (eventType === 'to-work') {
       await Haptics.vibrate({ duration: 220 });
@@ -100,7 +99,9 @@ async function triggerVibration(eventType) {
   } catch {
     // Respaldo estándar en navegadores móviles
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      if (eventType === 'to-rest') {
+      if (eventType === 'tick') {
+        navigator.vibrate([45]);
+      } else if (eventType === 'to-rest') {
         navigator.vibrate([400]);
       } else if (eventType === 'to-work') {
         navigator.vibrate([220, 120, 220]);
@@ -112,27 +113,58 @@ async function triggerVibration(eventType) {
 }
 
 /**
+ * Pulso y tono corto en los últimos 3 segundos (3, 2, 1) antes de cambiar de fase.
+ */
+export function triggerCountdownTick(
+  secondsLeft,
+  { soundEnabled = true, vibrationEnabled = true } = {}
+) {
+  if (soundEnabled) {
+    const freq = secondsLeft === 1 ? 760 : 540;
+    playToneSequence([{ freq, duration: 0.08, gap: 0 }], 0.22);
+  }
+  if (vibrationEnabled) {
+    void triggerVibration('tick');
+  }
+}
+
+/**
  * Dispara vibración + alerta sonora al cambiar de fase o terminar todas las rondas.
  * @param {'to-rest' | 'to-work' | 'finished'} eventType
  */
-export function triggerPhaseAlert(eventType) {
-  if (eventType === 'to-rest') {
-    playToneSequence([
-      { freq: 880, duration: 0.14 },
-      { freq: 620, duration: 0.22 },
-    ]);
-  } else if (eventType === 'to-work') {
-    playToneSequence([
-      { freq: 620, duration: 0.14 },
-      { freq: 920, duration: 0.22 },
-    ]);
-  } else {
-    playToneSequence([
-      { freq: 587, duration: 0.14 },
-      { freq: 784, duration: 0.14 },
-      { freq: 1046, duration: 0.34 },
-    ]);
+export function triggerPhaseAlert(
+  eventType,
+  { soundEnabled = true, vibrationEnabled = true } = {}
+) {
+  if (soundEnabled) {
+    if (eventType === 'to-rest') {
+      playToneSequence([
+        { freq: 880, duration: 0.14 },
+        { freq: 620, duration: 0.22 },
+      ]);
+    } else if (eventType === 'to-work') {
+      playToneSequence([
+        { freq: 620, duration: 0.14 },
+        { freq: 920, duration: 0.22 },
+      ]);
+    } else {
+      playToneSequence([
+        { freq: 587, duration: 0.14 },
+        { freq: 784, duration: 0.14 },
+        { freq: 1046, duration: 0.34 },
+      ]);
+    }
   }
 
-  void triggerVibration(eventType);
+  if (vibrationEnabled) {
+    void triggerVibration(eventType);
+  }
+}
+
+/**
+ * Permite probar sonido y vibración de inmediato desde la pantalla de configuración.
+ */
+export function triggerTestAlert(prefs) {
+  unlockAudio();
+  triggerPhaseAlert('to-work', prefs);
 }
