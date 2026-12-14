@@ -208,6 +208,9 @@ function render(state) {
   elements.btnStart.disabled = state.status === 'running';
   elements.btnStart.textContent = state.status === 'paused' ? 'Reanudar' : 'Iniciar';
   elements.btnPause.disabled = state.status !== 'running';
+  elements.btnPause.textContent = state.status === 'paused' ? 'Pausado' : 'Pausar';
+  elements.btnPause.classList.toggle('is-running-phase', state.status === 'running');
+  elements.btnPause.classList.toggle('is-paused-state', state.status === 'paused');
 
   renderSavedRoutines();
 }

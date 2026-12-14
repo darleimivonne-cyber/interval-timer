@@ -372,8 +372,25 @@ body {
 }
 
 .btn-secondary {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.1);
   border: 1px solid var(--border-subtle);
+}
+
+/* Botón Pausar activo: cambia de color junto con la fase (verde en Trabajo, ámbar en Descanso) */
+.btn-secondary.is-running-phase {
+  background: var(--accent-strong);
+  border-color: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 6px 16px var(--accent-glow);
+}
+
+/* Botón Pausar cuando el temporizador está pausado: resalte azul celeste claro */
+.btn-secondary.is-paused-state {
+  background: rgba(56, 189, 248, 0.24);
+  border-color: #38bdf8;
+  color: #e0f2fe;
+  opacity: 0.92;
+  box-shadow: 0 4px 14px rgba(56, 189, 248, 0.28);
 }
 
 .btn-ghost {
